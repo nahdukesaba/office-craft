@@ -9,11 +9,19 @@ test("Browser SSO logout enters the Central logout flow", () => {
     "http://localhost:8080/api/auth/sso/logout",
   );
   assert.equal(
-    logoutDestination({ centralLogoutRequired: true }, "http://localhost:8080/api", "/bookings/123?page=2"),
+    logoutDestination(
+      { centralLogoutRequired: true },
+      "http://localhost:8080/api",
+      "/bookings/123?page=2",
+    ),
     "http://localhost:8080/api/auth/sso/logout?cancel_return=%2Fbookings%2F123%3Fpage%3D2",
   );
   assert.equal(
-    logoutDestination({ centralLogoutRequired: true }, "http://localhost:8080/api", "https://evil.example"),
+    logoutDestination(
+      { centralLogoutRequired: true },
+      "http://localhost:8080/api",
+      "https://evil.example",
+    ),
     "http://localhost:8080/api/auth/sso/logout",
   );
 });
@@ -24,7 +32,11 @@ test("direct logout returns to login without entering Central logout", () => {
     "/login",
   );
   assert.equal(
-    logoutDestination({ centralLogoutRequired: false }, "http://localhost:8080/api", "/bookings/123"),
+    logoutDestination(
+      { centralLogoutRequired: false },
+      "http://localhost:8080/api",
+      "/bookings/123",
+    ),
     "/login",
   );
 });
@@ -42,14 +54,33 @@ test("user menu keeps one logout action and does not infer login source in the b
   assert.equal(source.match(/t\("action\.signOut"\)/g)?.length, 1);
   assert.doesNotMatch(source, /document\.referrer|localStorage/);
   assert.ok(source.indexOf("authApi.logout()") < source.indexOf("signOut()"));
-  assert.match(source, /if \(centralLogoutRequired\)\s*\{\s*const currentPath[\s\S]*?window\.location\.assign\(logoutDestination\(result, env\.apiBaseUrl, currentPath\)\);\s*return;/);
+  assert.match(
+    source,
+    /if \(centralLogoutRequired\)[\s\S]*?const currentPath[\s\S]*?window\.location\.assign\(logoutDestination\(result, env\.apiBaseUrl, currentPath\)\);\s*return;/,
+  );
   assert.doesNotMatch(source, /finally\s*\{/);
-  assert.ok(source.indexOf("return;", source.indexOf("if (centralLogoutRequired)")) < source.indexOf("signOut()"));
+  const centralReturn = source.indexOf("return;", source.indexOf("if (centralLogoutRequired)"));
+  assert.ok(centralReturn < source.indexOf("signOut()", centralReturn));
+  assert.doesNotMatch(source, /phoneOpen|passwordOpen|updatePhone|changePassword/);
+  assert.match(source, /profileComplete === false \? "\/lengkapi-data" : "\/profile"/);
+  assert.match(source, /return_to=/);
+});
+
+test("app launcher forwards profile completeness to the shared widget", async () => {
+  const source = await readFile(
+    new URL("../../components/layout/AppLauncher.tsx", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(source, /"profile-complete": String\(user\.profileComplete\)/);
 });
 
 test("Central return revalidates the preserved cookie and restores the app-owned role route", async () => {
   const login = await readFile(new URL("../../routes/login.tsx", import.meta.url), "utf8");
-  const bootstrap = await readFile(new URL("../../services/auth-bootstrap.ts", import.meta.url), "utf8");
+  const bootstrap = await readFile(
+    new URL("../../services/auth-bootstrap.ts", import.meta.url),
+    "utf8",
+  );
   assert.match(login, /useAuthBootstrap\(\)/);
   assert.match(login, /bootstrapStatus !== "ready"/);
   assert.match(login, /user\.role === "admin" \? "\/admin" : "\/dashboard"/);
