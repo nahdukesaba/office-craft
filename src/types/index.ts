@@ -22,6 +22,8 @@ export interface AppUser {
   avatarUrl?: string;
   /** Optional — backend registration flow. Undefined in legacy/mock users. */
   phone?: string | null;
+  /** Central SSO employee profile completeness. */
+  profileComplete?: boolean;
   /** Optional — backend approval status. Undefined in legacy/mock users. */
   status?: UserStatus;
   createdAt?: string;

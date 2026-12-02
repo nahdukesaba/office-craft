@@ -14,7 +14,9 @@ function resolveDefaultSsoBaseUrl(): string {
 }
 
 function resolveAppsEndpoint(): string {
-  const rawApi = String(env.apiBaseUrl ?? "").trim().replace(/\/+$/, "");
+  const rawApi = String(env.apiBaseUrl ?? "")
+    .trim()
+    .replace(/\/+$/, "");
   if (!rawApi) return "/api/auth/apps";
   return `${rawApi}/auth/apps`;
 }
@@ -30,8 +32,11 @@ export function AppLauncher({
   align?: "left" | "right";
   className?: string;
 }) {
-  const { isAuthed } = useAuth();
-  const cleanBase = (ssoBaseUrl ? ssoBaseUrl.trim() : resolveDefaultSsoBaseUrl()).replace(/\/+$/, "");
+  const { isAuthed, user } = useAuth();
+  const cleanBase = (ssoBaseUrl ? ssoBaseUrl.trim() : resolveDefaultSsoBaseUrl()).replace(
+    /\/+$/,
+    "",
+  );
   const appsEndpoint = resolveAppsEndpoint();
 
   useEffect(() => {
@@ -53,6 +58,9 @@ export function AppLauncher({
     "sso-url": cleanBase,
     "current-app": currentApp,
     "apps-endpoint": appsEndpoint,
+    ...(typeof user?.profileComplete === "boolean"
+      ? { "profile-complete": String(user.profileComplete) }
+      : {}),
     align,
     ...(className ? { class: className } : {}),
   });
