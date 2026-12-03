@@ -62,7 +62,8 @@ test("user menu keeps one logout action and does not infer login source in the b
   const centralReturn = source.indexOf("return;", source.indexOf("if (centralLogoutRequired)"));
   assert.ok(centralReturn < source.indexOf("signOut()", centralReturn));
   assert.doesNotMatch(source, /phoneOpen|passwordOpen|updatePhone|changePassword/);
-  assert.match(source, /profileComplete === false \? "\/lengkapi-data" : "\/profile"/);
+  assert.match(source, /openCentralPage\("\/lengkapi-data"\)/);
+  assert.match(source, /openCentralPage\("\/profile"\)/);
   assert.match(source, /return_to=/);
 });
 
