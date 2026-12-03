@@ -9,7 +9,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, UserRound } from "lucide-react";
+import { KeyRound, LogOut, UserPen } from "lucide-react";
 import { useT } from "@/i18n/LanguageProvider";
 import { authApi } from "@/services/api/auth.api";
 import { toast } from "sonner";
@@ -36,12 +36,9 @@ export function UserMenu() {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-  const profileComplete = user.profileComplete;
-
-  function openCentralProfile() {
-    const profilePath = profileComplete === false ? "/lengkapi-data" : "/profile";
+  function openCentralPage(path: "/lengkapi-data" | "/profile") {
     const returnTo = encodeURIComponent(window.location.href);
-    window.location.assign(`${resolveDefaultSsoBaseUrl()}${profilePath}?return_to=${returnTo}`);
+    window.location.assign(`${resolveDefaultSsoBaseUrl()}${path}?return_to=${returnTo}`);
   }
 
   return (
@@ -54,15 +51,18 @@ export function UserMenu() {
           <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="flex flex-col">
           <span className="text-sm font-medium">{user.fullName}</span>
           <span className="text-xs text-muted-foreground">{user.email}</span>
           <span className="mt-1 text-xs uppercase text-muted-foreground">{role}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={openCentralProfile}>
-          <UserRound className="mr-2 size-4" /> Profil &amp; Data Pegawai
+        <DropdownMenuItem onSelect={() => openCentralPage("/lengkapi-data")}>
+          <UserPen className="mr-2 size-4" /> {t("action.editPersonalData")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => openCentralPage("/profile")}>
+          <KeyRound className="mr-2 size-4" /> {t("action.editEmailPassword")}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={async () => {

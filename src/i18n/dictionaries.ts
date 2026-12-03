@@ -44,6 +44,8 @@ const en: Dict = {
 
   "action.signIn": "Sign in",
   "action.signOut": "Sign out",
+  "action.editPersonalData": "Edit personal data",
+  "action.editEmailPassword": "Change email and password",
   "action.retry": "Try again",
   "action.createAccount": "Create account",
   "action.goHome": "Go home",
@@ -377,6 +379,8 @@ const id: Dict = {
 
   "action.signIn": "Masuk",
   "action.signOut": "Keluar",
+  "action.editPersonalData": "Ubah Data Diri",
+  "action.editEmailPassword": "Ubah Email dan Password",
   "action.retry": "Coba lagi",
   "action.createAccount": "Buat akun",
   "action.goHome": "Ke beranda",
