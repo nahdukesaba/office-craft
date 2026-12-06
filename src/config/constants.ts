@@ -14,6 +14,19 @@ export const STATUS_COLOR: Record<BookingStatus, string> = {
   closed: "bg-chart-4/15 text-chart-4-text border-chart-4/30",
 };
 
+/** Chart fills matching the status badge colors; revision gets a tint so it differs from in use. */
+export const STATUS_CHART_COLOR: Record<BookingStatus, string> = {
+  pending: "var(--chart-5)",
+  approved: "var(--chart-2)",
+  in_use: "var(--chart-1)",
+  finished: "var(--chart-3)",
+  rejected: "var(--destructive)",
+  completed: "var(--chart-4)",
+  cancelled: "var(--muted-foreground)",
+  needs_revision: "color-mix(in oklch, var(--chart-1) 55%, var(--background))",
+  closed: "var(--chart-4)",
+};
+
 export const STATUS_LABEL: Record<BookingStatus, string> = {
   pending: "Pending",
   approved: "Approved",

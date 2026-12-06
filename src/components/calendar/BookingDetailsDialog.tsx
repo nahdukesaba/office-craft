@@ -27,7 +27,7 @@ export function BookingDetailsDialog({
   const t = useT();
   if (!booking) return null;
   const isOwnBooking = isAuthed && user?.id === booking.userId;
-  const color = colorForResource(booking.resourceId, booking.resource);
+  const color = colorForResource(booking.resource);
   const days = daysBetweenInclusive(booking.date, booking.endDate);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

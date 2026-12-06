@@ -2,20 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Resource } from "@/types";
-import { Car as CarIcon, DoorOpen, Bike as BikeIcon, Projector } from "lucide-react";
 import { useT } from "@/i18n/LanguageProvider";
 import { ResourceColorDot } from "@/components/common/ResourceColorDot";
+import { RESOURCE_TYPE_ICON } from "@/lib/colors";
 
 export function ResourceCard({ resource }: { resource: Resource }) {
   const t = useT();
-  const Icon =
-    resource.type === "car"
-      ? CarIcon
-      : resource.type === "bike"
-        ? BikeIcon
-        : resource.type === "equipment"
-          ? Projector
-          : DoorOpen;
+  const Icon = RESOURCE_TYPE_ICON[resource.type] ?? RESOURCE_TYPE_ICON.room;
   const meta =
     resource.type === "room"
       ? `${t("resource.type.room")} · ${resource.location}`
@@ -49,7 +42,7 @@ export function ResourceCard({ resource }: { resource: Resource }) {
         <CardContent className="space-y-2 p-4">
           <div className="flex items-start justify-between gap-2">
             <h2 className="flex items-center gap-1.5 font-semibold leading-tight">
-              <ResourceColorDot resourceId={resource.id} resource={resource} />
+              <ResourceColorDot resource={resource} />
               {resource.name}
             </h2>
             <Badge variant={resource.isAvailable ? "default" : "secondary"}>

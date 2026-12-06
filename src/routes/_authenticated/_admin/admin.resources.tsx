@@ -101,7 +101,7 @@ function AdminResources() {
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">
                     <span className="flex items-center gap-1.5">
-                      <ResourceColorDot resourceId={r.id} resource={r} />
+                      <ResourceColorDot resource={r} />
                       {r.name}
                     </span>
                   </TableCell>

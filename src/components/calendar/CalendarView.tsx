@@ -15,9 +15,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { Booking, Resource } from "@/types";
+import type { Booking, ResourceType } from "@/types";
 import { cn } from "@/lib/utils";
-import { colorForResource } from "@/lib/colors";
+import { colorForResource, RESOURCE_TYPE_COLOR, RESOURCE_TYPE_ICON } from "@/lib/colors";
+import { useT } from "@/i18n/LanguageProvider";
 import {
   calendarDateKey,
   isJakartaCalendarToday,
@@ -25,7 +26,6 @@ import {
   MONDAY_WEEK_OPTIONS,
   parseCalendarDate,
 } from "@/lib/calendarDate";
-import { useResources } from "@/hooks/queries/useResources";
 import { BookingDetailsDialog } from "./BookingDetailsDialog";
 
 type View = "month" | "week";
@@ -55,16 +55,6 @@ export function CalendarView({
   useEffect(() => {
     onMonthChange?.(cursor.getFullYear(), cursor.getMonth() + 1);
   }, [cursor, onMonthChange]);
-
-  const { data: allResources } = useResources({});
-  const resources = useMemo(() => {
-    const map = new Map<string, Resource>();
-    (allResources ?? []).forEach((r) => map.set(r.id, r));
-    bookings.forEach((b) => {
-      if (b.resource && !map.has(b.resource.id)) map.set(b.resource.id, b.resource);
-    });
-    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [allResources, bookings]);
 
   function shift(dir: -1 | 1) {
     if (view === "month") setCursor((c) => (dir > 0 ? addMonths(c, 1) : subMonths(c, 1)));
@@ -122,7 +112,7 @@ export function CalendarView({
         <WeekGrid cursor={cursor} bookings={bookings} onSelect={setSelected} />
       )}
 
-      <Legend resources={resources} />
+      <Legend />
 
       <BookingDetailsDialog
         booking={selected}
@@ -198,8 +188,9 @@ function MonthGrid({
               </div>
               <div className="space-y-1">
                 {events.slice(0, 3).map((e) => {
-                  const color = colorForResource(e.resourceId, e.resource);
+                  const color = colorForResource(e.resource);
                   const s = statusStyle(e.status);
+                  const TypeIcon = e.resource ? RESOURCE_TYPE_ICON[e.resource.type] : undefined;
                   return (
                     <button
                       key={e.id}
@@ -215,6 +206,9 @@ function MonthGrid({
                       className="block min-h-6 w-full truncate rounded border px-0.5 text-left sm:px-1 text-[10px] leading-[22px] transition-[filter] hover:brightness-110"
                       title={`${e.resource?.name ?? ""} · ${e.startTime}-${e.endTime} · ${e.user?.fullName ?? ""}`}
                     >
+                      {TypeIcon && (
+                        <TypeIcon aria-hidden className="mr-0.5 inline size-3 align-[-2px]" />
+                      )}
                       <span className="font-medium tabular-nums">{e.startTime}</span>
                       {/* Phone cells only fit the time; color still identifies the resource. */}
                       <span className="sr-only sm:not-sr-only">
@@ -308,8 +302,9 @@ function WeekGrid({
                     18,
                     ((minsFromTime(e.endTime) - minsFromTime(e.startTime)) / 60) * HOUR_HEIGHT - 2,
                   );
-                  const color = colorForResource(e.resourceId, e.resource);
+                  const color = colorForResource(e.resource);
                   const s = statusStyle(e.status);
+                  const TypeIcon = e.resource ? RESOURCE_TYPE_ICON[e.resource.type] : undefined;
                   return (
                     <button
                       key={e.id}
@@ -327,7 +322,10 @@ function WeekGrid({
                       }}
                       title={`${e.resource?.name ?? ""} · ${e.startTime}-${e.endTime}`}
                     >
-                      <div className="font-medium">{e.resource?.name ?? "Booking"}</div>
+                      <div className="flex items-center gap-1 font-medium">
+                        {TypeIcon && <TypeIcon aria-hidden className="size-3 shrink-0" />}
+                        <span className="truncate">{e.resource?.name ?? "Booking"}</span>
+                      </div>
                       <div className="opacity-90">
                         {e.noReturn ? e.startTime : `${e.startTime}–${e.endTime}`}
                       </div>
@@ -347,20 +345,31 @@ function WeekGrid({
   );
 }
 
-function Legend({ resources }: { resources: Resource[] }) {
+const LEGEND_TYPES: [ResourceType, string][] = [
+  ["room", "resource.types.rooms"],
+  ["car", "resource.types.cars"],
+  ["bike", "resource.types.bikes"],
+  ["equipment", "resource.types.equipment"],
+];
+
+function Legend() {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-border bg-card p-3 text-xs">
-      <div className="font-medium text-muted-foreground">Resources:</div>
-      {resources.length === 0 && <span className="text-muted-foreground">No resources yet</span>}
-      {resources.map((r) => (
-        <div key={r.id} className="flex items-center gap-1.5">
-          <span
-            className="inline-block size-3 rounded-sm"
-            style={{ background: colorForResource(r.id, r) }}
-          />
-          <span>{r.name}</span>
-        </div>
-      ))}
+      {LEGEND_TYPES.map(([type, label]) => {
+        const Icon = RESOURCE_TYPE_ICON[type];
+        return (
+          <div key={type} className="flex items-center gap-1.5">
+            <span
+              className="inline-flex size-4 items-center justify-center rounded-sm text-white"
+              style={{ background: RESOURCE_TYPE_COLOR[type] }}
+            >
+              <Icon aria-hidden className="size-3" />
+            </span>
+            <span>{t(label)}</span>
+          </div>
+        );
+      })}
       <div className="ml-auto flex items-center gap-4">
         <div className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-5 rounded-sm border-2 border-foreground/60" />

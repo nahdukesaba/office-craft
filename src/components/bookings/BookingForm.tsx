@@ -193,7 +193,7 @@ export function BookingForm({
             <div className="flex items-center gap-2">
               <span
                 className="inline-block size-3 rounded-full"
-                style={{ background: colorForResource(selectedResource.id, selectedResource) }}
+                style={{ background: colorForResource(selectedResource) }}
               />
               <span className="font-medium">{selectedResource.name}</span>
             </div>
