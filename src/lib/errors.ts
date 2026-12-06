@@ -94,13 +94,18 @@ const FRIENDLY: Record<string, string> = {
 /** Warning text for a borrowing-rule rejection, or null for any other error. */
 export function bookingRuleMessage(e: unknown, t: (key: string) => string): string | null {
   const err = toApiError(e);
-  if (err.code !== "RESOURCE_IN_USE" && err.code !== "USER_HAS_UNFINISHED_BOOKING") return null;
+  const rules: Record<string, string> = {
+    RESOURCE_IN_USE: "assetInUse",
+    USER_HAS_UNFINISHED_BOOKING: "unfinished",
+    RESOURCE_ON_LOAN: "onLoan",
+  };
+  const rule = err.code && rules[err.code];
+  if (!rule) return null;
   const d = (err.details ?? {}) as {
     isSelf?: boolean;
     userFullName?: string;
     resourceNames?: string[];
   };
-  const rule = err.code === "RESOURCE_IN_USE" ? "assetInUse" : "unfinished";
   const assets = d.resourceNames?.join(", ") || t("bookingRule.anotherAsset");
   return t(`bookingRule.${rule}${d.isSelf ? "Self" : ""}`)
     .replace("{name}", () => d.userFullName ?? "")

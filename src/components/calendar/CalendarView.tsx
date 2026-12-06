@@ -329,7 +329,7 @@ function WeekGrid({
                     >
                       <div className="font-medium">{e.resource?.name ?? "Booking"}</div>
                       <div className="opacity-90">
-                        {e.startTime}–{e.endTime}
+                        {e.noReturn ? e.startTime : `${e.startTime}–${e.endTime}`}
                       </div>
                       {e.user?.fullName && <div className="opacity-80">{e.user.fullName}</div>}
                     </button>

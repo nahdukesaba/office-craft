@@ -207,3 +207,20 @@
     .peer[data-side] > div { transition-duration: 0s !important; }
   }
 }
+
+/* Loan document: print only the document copy that LoanDocumentSection portals to <body>. */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body > *:not(.loan-print-root) {
+    display: none !important;
+  }
+  .loan-print-root {
+    display: block !important;
+  }
+  .loan-print-root .loan-document {
+    width: auto;
+  }
+}

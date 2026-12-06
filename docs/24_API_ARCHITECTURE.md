@@ -157,7 +157,9 @@ All require an admin session.
 | `GET` | `/api/bookings/overdue/summary` | Count overdue bookings, users, and users without a phone |
 | `POST` | `/api/bookings/overdue/remind` | Queue reminders, returns `202` |
 
-Booking create and approve can return `409` with `USER_HAS_UNFINISHED_BOOKING` or `RESOURCE_IN_USE`. `details` holds `isSelf`, `userFullName`, and `resourceNames`.
+Booking create and approve can return `409` with `USER_HAS_UNFINISHED_BOOKING` or `RESOURCE_IN_USE`. `details` holds `isSelf`, `userFullName`, and `resourceNames`. `RESOURCE_ON_LOAN` means the asset is held by an open-ended BMN loan.
+
+`POST /api/bookings/:bookingId/proofs/upload` also accepts `kind=loan_document` (admin only, JPEG/PNG/WebP/GIF or PDF) for the signed BMN loan document.
 
 ---
 

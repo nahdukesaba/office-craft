@@ -28,14 +28,15 @@ export const proofsApi = {
     const { data } = await http.get<ApiProof[] | { data: ApiProof[] }>(
       `/bookings/${bookingId}/proofs/signed`,
     );
-    const rows = Array.isArray(data) ? data : data.data ?? [];
+    const rows = Array.isArray(data) ? data : (data.data ?? []);
     return rows.map(normalize);
   },
   async upload(bookingId: string, kind: ProofKind, file: File): Promise<Proof> {
     if (!file || file.size <= 0 || file.size > MAX_PROOF_IMAGE_BYTES) {
       throw new Error("Image must be between 1 byte and 10 MiB");
     }
-    if (file.type && !file.type.startsWith("image/")) {
+    const pdfAllowed = kind === "loan_document" && file.type === "application/pdf";
+    if (file.type && !file.type.startsWith("image/") && !pdfAllowed) {
       throw new Error("Please upload a valid image file");
     }
 

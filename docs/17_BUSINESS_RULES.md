@@ -102,6 +102,8 @@ The backend enforces these rules. `booking_rules` stores two admin toggles, both
 - **Finish before borrowing again** (`block_user_unfinished`): a user with an `in_use` or `needs_revision` booking cannot book or be approved for another asset. The warning names the unfinished asset.
 - **Late completion:** a booking can be started and completed any time from its start date. There is no end-date limit on the before photo, start, after photo, or finish.
 - **Overdue reminders:** an admin can message every user with an `approved`, `in_use`, or `needs_revision` booking past its end time. Each user gets one message with a numbered list and a link per booking.
+- **BMN loans:** an equipment asset can need a signed loan document (`requires_loan_document`). The borrower prints it from the booking page after requesting and hands it to an admin, who may upload the signed scan (`loan_document` proof, image or PDF) before or after approval. Before and after photos still apply.
+- **Loans without return:** when such an asset has `loan_return_required = false`, its bookings are open-ended (`no_return`; `end_time` equals `start_time`). While one is approved, in use, finished, or under revision, the asset cannot be booked (`RESOURCE_ON_LOAN`). Open-ended loans are excluded from overdue reminders and from the "finish before borrowing again" rule.
 
 ---
 

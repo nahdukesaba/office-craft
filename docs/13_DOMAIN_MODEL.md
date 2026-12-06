@@ -147,6 +147,8 @@ Future workflow modules should integrate here.
 
 `resources.type` is `room`, `car`, `bike`, or `equipment`. Equipment covers items such as projectors, projector screens, and DSLR cameras. It uses `location` and has no capacity, license plate, or fuel type.
 
+Equipment that is Barang Milik Negara (BMN) sets `requiresLoanDocument`, and `loanReturnRequired` says whether it must be returned. A booking of a no-return BMN item has `noReturn: true`.
+
 ---
 
 ## Reporting Domain

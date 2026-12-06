@@ -19,6 +19,7 @@ import { ProofGallery } from "@/components/bookings/ProofGallery";
 import { ProofUploader } from "@/components/bookings/ProofUploader";
 import { UsageActionDialog } from "@/components/bookings/UsageActionDialog";
 import { BookingTimeline } from "@/components/bookings/BookingTimeline";
+import { LoanDocumentSection } from "@/components/bookings/LoanDocumentSection";
 import {
   fmtDateTime,
   fmtBookingRange,
@@ -86,7 +87,7 @@ function BookingDetail() {
         titlePrefix={
           <ResourceColorDot resourceId={booking.resourceId} resource={booking.resource} />
         }
-        description={`${fmtBookingRange(booking.date, booking.endDate, booking.startTime, booking.endTime)}${days > 1 ? ` · ${days} ${t("bookingDetail.daysSuffix")}` : ""}`}
+        description={`${fmtBookingRange(booking.date, booking.endDate, booking.startTime, booking.endTime, booking.noReturn ? t("loan.noReturn") : undefined)}${days > 1 ? ` · ${days} ${t("bookingDetail.daysSuffix")}` : ""}`}
         actions={<StatusBadge status={booking.status} />}
       />
       <Card>
@@ -188,6 +189,10 @@ function BookingDetail() {
       )}
       {booking.status === "closed" && (
         <p className="text-sm text-muted-foreground">{t("bookingDetail.closed")}</p>
+      )}
+
+      {booking.resource?.requiresLoanDocument && (
+        <LoanDocumentSection booking={booking} proofs={proofs ?? []} />
       )}
 
       <section className="space-y-4">

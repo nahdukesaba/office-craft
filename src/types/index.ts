@@ -10,7 +10,7 @@ export type BookingStatus =
   | "rejected"
   | "completed"
   | "cancelled";
-export type ProofKind = "before" | "after";
+export type ProofKind = "before" | "after" | "loan_document";
 
 export type UserStatus = "pending" | "approved" | "rejected" | "disabled";
 
@@ -42,6 +42,10 @@ export interface ResourceBase {
   capacity?: number;
   licensePlate?: string;
   fuelType?: "gasoline" | "diesel" | "electric" | "hybrid";
+  /** Equipment only: BMN loans need a signed loan document. */
+  requiresLoanDocument?: boolean;
+  /** Equipment only: false means a BMN loan has no return date. */
+  loanReturnRequired?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -101,6 +105,8 @@ export interface Booking {
   /** ISO 8601 (present when sourced from the backend). */
   startTimeISO?: string;
   endTimeISO?: string;
+  /** Open-ended BMN loan: endTime equals startTime and there is no return date. */
+  noReturn?: boolean;
   status: BookingStatus;
   purpose?: string;
   adminNotes?: string;
@@ -177,6 +183,8 @@ export interface CreateResourceInput {
   // car / bike
   licensePlate?: string;
   fuelType?: Car["fuelType"] | Bike["fuelType"];
+  requiresLoanDocument?: boolean;
+  loanReturnRequired?: boolean;
 }
 
 export interface AuthSession {
@@ -230,6 +238,7 @@ export interface PublicBooking {
   date?: string;
   endDate?: string;
   status: "pending" | "approved" | "in_use" | "finished";
+  noReturn?: boolean;
   purpose?: string;
   adminNotes?: string;
   createdAt?: string;

@@ -245,6 +245,30 @@ const en: Dict = {
   "resource.type.equipment": "Equipment",
   "resource.types.equipment": "Equipment",
   "admin.groupEquipment": "Equipment",
+  "bookingRule.onLoan": "{name} is holding this asset on a loan with no return date.",
+  "resource.loanDocument": "Needs a BMN loan document",
+  "resource.loanDocumentDesc": "Staff print and sign a loan document for every request.",
+  "resource.loanReturn": "Must be returned",
+  "resource.loanReturnDesc": "When off, the item stays with the borrower with no return date.",
+  "loan.noReturn": "No return",
+  "loan.formNoReturn":
+    "This BMN item is lent with no return date. After requesting, print the loan document from the booking page and hand it to the admin.",
+  "loan.formWithDocument":
+    "This BMN item needs a signed loan document. After requesting, print it from the booking page and hand it to the admin.",
+  "loan.submitted": "Request sent. Open it in My Bookings to print the loan document.",
+  "loanDoc.title": "Loan document",
+  "loanDoc.hintUser":
+    "Print this document, sign it, and hand it to the admin. The admin approves the request after receiving it.",
+  "loanDoc.hintAdmin":
+    "Upload the scan of the signed document. It can be added before or after approval.",
+  "loanDoc.preview": "Preview and download",
+  "loanDoc.previewTitle": "Loan document preview",
+  "loanDoc.previewDesc": "In the print window, choose Save as PDF to download it.",
+  "loanDoc.download": "Download PDF",
+  "loanDoc.upload": "Upload signed document",
+  "loanDoc.uploaded": "Signed document uploaded",
+  "loanDoc.none": "No signed document uploaded yet.",
+  "loanDoc.signed": "Signed document",
   "bookingRule.assetInUse":
     "{name} is still using this asset. An admin must close that usage before it can be booked.",
   "bookingRule.assetInUseSelf": "You still have usage of this asset that an admin has not closed.",
@@ -580,6 +604,32 @@ const id: Dict = {
   "resource.type.equipment": "Peralatan",
   "resource.types.equipment": "Peralatan",
   "admin.groupEquipment": "Peralatan",
+  "bookingRule.onLoan": "Aset ini sedang dipinjam tanpa batas waktu oleh {name}.",
+  "resource.loanDocument": "Perlu dokumen peminjaman BMN",
+  "resource.loanDocumentDesc":
+    "Pegawai mencetak dan menandatangani dokumen peminjaman untuk setiap request.",
+  "resource.loanReturn": "Wajib dikembalikan",
+  "resource.loanReturnDesc":
+    "Jika dimatikan, barang tetap di tangan peminjam tanpa tanggal kembali.",
+  "loan.noReturn": "Tanpa pengembalian",
+  "loan.formNoReturn":
+    "Barang BMN ini dipinjam tanpa tanggal pengembalian. Setelah request, cetak dokumen peminjaman dari halaman booking lalu serahkan ke admin.",
+  "loan.formWithDocument":
+    "Barang BMN ini memerlukan dokumen peminjaman bertanda tangan. Setelah request, cetak dokumennya dari halaman booking lalu serahkan ke admin.",
+  "loan.submitted": "Request terkirim. Buka di Booking Saya untuk mencetak dokumen peminjaman.",
+  "loanDoc.title": "Dokumen peminjaman",
+  "loanDoc.hintUser":
+    "Cetak dokumen ini, tanda tangani, lalu serahkan ke admin. Admin menyetujui request setelah menerima dokumen.",
+  "loanDoc.hintAdmin":
+    "Unggah scan dokumen yang sudah ditandatangani. Bisa sebelum atau sesudah approve.",
+  "loanDoc.preview": "Pratinjau dan unduh",
+  "loanDoc.previewTitle": "Pratinjau dokumen peminjaman",
+  "loanDoc.previewDesc": "Di jendela cetak, pilih Simpan sebagai PDF untuk mengunduhnya.",
+  "loanDoc.download": "Unduh PDF",
+  "loanDoc.upload": "Unggah dokumen bertanda tangan",
+  "loanDoc.uploaded": "Dokumen bertanda tangan diunggah",
+  "loanDoc.none": "Belum ada dokumen bertanda tangan.",
+  "loanDoc.signed": "Dokumen bertanda tangan",
   "bookingRule.assetInUse":
     "Aset ini masih dipakai oleh {name}. Pemakaian itu harus ditutup admin sebelum aset bisa dipinjam.",
   "bookingRule.assetInUseSelf": "Anda masih punya pemakaian aset ini yang belum ditutup admin.",

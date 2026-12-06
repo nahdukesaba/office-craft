@@ -38,6 +38,7 @@ function normalize(p: PublicBooking, resources: Resource[]): Booking {
     startTimeISO: p.startTime,
     endTimeISO: p.endTime,
     status: p.status,
+    noReturn: p.noReturn,
     purpose: p.purpose,
     adminNotes: p.adminNotes,
     createdAt: p.createdAt ?? p.startTime,
