@@ -42,7 +42,13 @@ export function BookingDetailsDialog({
           <div className="flex justify-between gap-3">
             <span className="text-muted-foreground">{t("calendar.when")}</span>
             <span className="text-right">
-              {fmtBookingRange(booking.date, booking.endDate, booking.startTime, booking.endTime)}
+              {fmtBookingRange(
+                booking.date,
+                booking.endDate,
+                booking.startTime,
+                booking.endTime,
+                booking.noReturn ? t("loan.noReturn") : undefined,
+              )}
               {days > 1 && ` · ${days} ${t("bookingDetail.daysSuffix")}`}
             </span>
           </div>

@@ -27,6 +27,7 @@ interface ApiBookingRaw {
   status: BookingStatus;
   purpose?: string;
   adminNotes?: string;
+  noReturn?: boolean;
   createdAt: string;
   updatedAt: string;
   resource?: Resource;
@@ -57,6 +58,7 @@ function normalizeBooking(b: ApiBookingRaw): Booking {
     status: b.status,
     purpose: b.purpose,
     adminNotes: b.adminNotes,
+    noReturn: b.noReturn,
     createdAt: b.createdAt,
     updatedAt: b.updatedAt,
     resource: b.resource,

@@ -69,6 +69,10 @@ export function BookingForm({
     { representation: "date" },
   );
   const selectedResource = (resources ?? []).find((r) => r.id === selectedResourceId);
+  // Open-ended BMN loan: no end time to pick; the server stores it as a no-return loan.
+  const noReturn = Boolean(
+    selectedResource?.requiresLoanDocument && selectedResource.loanReturnRequired === false,
+  );
   const { data: sameDayBookings } = usePublicBookings(
     selectedResourceId ? { resourceId: selectedResourceId } : {},
     { enabled: Boolean(selectedResourceId) },
@@ -113,7 +117,8 @@ export function BookingForm({
         purpose: values.purpose,
         userId: user.id,
       });
-      toast.success("Booking submitted");
+      if (selectedResource?.requiresLoanDocument) toast.success(t("loan.submitted"));
+      else toast.success("Booking submitted");
       form.reset({ ...values });
       onCreated?.();
     } catch (e: unknown) {
@@ -215,22 +220,24 @@ export function BookingForm({
             </p>
           )}
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${uid}-days`}>Number of days</Label>
-          <Input
-            id={`${uid}-days`}
-            type="number"
-            min={1}
-            max={30}
-            aria-invalid={!!form.formState.errors.numberOfDays}
-            {...form.register("numberOfDays", { valueAsNumber: true })}
-          />
-          {form.formState.errors.numberOfDays && (
-            <p role="alert" className="text-xs text-destructive-text">
-              {form.formState.errors.numberOfDays.message}
-            </p>
-          )}
-        </div>
+        {!noReturn && (
+          <div className="space-y-2">
+            <Label htmlFor={`${uid}-days`}>Number of days</Label>
+            <Input
+              id={`${uid}-days`}
+              type="number"
+              min={1}
+              max={30}
+              aria-invalid={!!form.formState.errors.numberOfDays}
+              {...form.register("numberOfDays", { valueAsNumber: true })}
+            />
+            {form.formState.errors.numberOfDays && (
+              <p role="alert" className="text-xs text-destructive-text">
+                {form.formState.errors.numberOfDays.message}
+              </p>
+            )}
+          </div>
+        )}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
@@ -247,19 +254,25 @@ export function BookingForm({
             )}
           />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${uid}-end`}>End time</Label>
-          <Controller
-            control={form.control}
-            name="endTime"
-            render={({ field }) => (
-              <CircularTimePicker id={`${uid}-end`} value={field.value} onChange={field.onChange} />
+        {!noReturn && (
+          <div className="space-y-2">
+            <Label htmlFor={`${uid}-end`}>End time</Label>
+            <Controller
+              control={form.control}
+              name="endTime"
+              render={({ field }) => (
+                <CircularTimePicker
+                  id={`${uid}-end`}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+            {form.formState.errors.endTime && (
+              <p className="text-xs text-destructive">{form.formState.errors.endTime.message}</p>
             )}
-          />
-          {form.formState.errors.endTime && (
-            <p className="text-xs text-destructive">{form.formState.errors.endTime.message}</p>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       {selectedResourceId && overlappingBookings.length > 0 && (
         <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
@@ -270,7 +283,13 @@ export function BookingForm({
             {overlappingBookings.slice(0, 5).map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-2">
                 <span className="truncate">
-                  {fmtBookingRange(b.date, b.endDate, b.startTime, b.endTime)}
+                  {fmtBookingRange(
+                    b.date,
+                    b.endDate,
+                    b.startTime,
+                    b.endTime,
+                    b.noReturn ? t("loan.noReturn") : undefined,
+                  )}
                   {b.user?.fullName && (
                     <span className="text-muted-foreground"> · {b.user.fullName}</span>
                   )}
@@ -289,6 +308,11 @@ export function BookingForm({
             approved.
           </p>
         </div>
+      )}
+      {selectedResource?.requiresLoanDocument && (
+        <p className="rounded-md border border-border bg-muted/40 p-3 text-sm">
+          {t(noReturn ? "loan.formNoReturn" : "loan.formWithDocument")}
+        </p>
       )}
       <div className="space-y-2">
         <Label htmlFor={`${uid}-purpose`}>Purpose</Label>

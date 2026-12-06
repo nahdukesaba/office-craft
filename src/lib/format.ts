@@ -24,7 +24,10 @@ export function fmtBookingRange(
   endDate: string | undefined,
   startTime: string,
   endTime: string,
+  /** Set for an open-ended loan: shows this label instead of an end time. */
+  noReturnLabel?: string,
 ): string {
+  if (noReturnLabel) return `${fmtDate(date)} · ${startTime} · ${noReturnLabel}`;
   const end = endDate ?? date;
   if (end === date) return `${fmtDate(date)} · ${startTime} – ${endTime}`;
   return `${fmtDate(date)} ${startTime} – ${fmtDate(end)} ${endTime}`;

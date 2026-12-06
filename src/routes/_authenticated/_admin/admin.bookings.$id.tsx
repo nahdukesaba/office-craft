@@ -21,6 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { ProofGallery } from "@/components/bookings/ProofGallery";
 import { BookingTimeline } from "@/components/bookings/BookingTimeline";
+import { LoanDocumentSection } from "@/components/bookings/LoanDocumentSection";
 import { fmtDateTime, fmtBookingRange, daysBetweenInclusive } from "@/lib/format";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -76,6 +77,7 @@ function AdminBookingReview() {
           booking.endDate,
           booking.startTime,
           booking.endTime,
+          booking.noReturn ? t("loan.noReturn") : undefined,
         )}${
           daysBetweenInclusive(booking.date, booking.endDate) > 1
             ? ` · ${daysBetweenInclusive(booking.date, booking.endDate)} days`
@@ -202,6 +204,9 @@ function AdminBookingReview() {
           </CardContent>
         </Card>
       </div>
+      {booking.resource?.requiresLoanDocument && (
+        <LoanDocumentSection booking={booking} proofs={proofs ?? []} canUpload />
+      )}
       <section>
         <h2 className="mb-3 text-lg font-semibold">{t("bookingDetail.proofPhotos")}</h2>
         <ProofGallery proofs={proofs ?? []} />

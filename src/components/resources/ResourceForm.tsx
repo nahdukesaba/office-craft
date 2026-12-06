@@ -55,8 +55,11 @@ export function ResourceForm({
         defaultValues && (defaultValues.type === "car" || defaultValues.type === "bike")
           ? defaultValues.fuelType
           : "gasoline",
+      requiresLoanDocument: defaultValues?.requiresLoanDocument ?? false,
+      loanReturnRequired: defaultValues?.loanReturnRequired ?? true,
     },
   });
+  const requiresLoanDocument = form.watch("requiresLoanDocument") ?? false;
   const type = form.watch("type");
   const color = form.watch("color");
   const photoUrl = form.watch("photoUrl");
@@ -215,9 +218,41 @@ export function ResourceForm({
           </div>
         </div>
       ) : type === "equipment" ? (
-        <div className="space-y-2">
-          <Label htmlFor={`${uid}-location`}>Location</Label>
-          <Input id={`${uid}-location`} {...form.register("location")} />
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor={`${uid}-location`}>Location</Label>
+            <Input id={`${uid}-location`} {...form.register("location")} />
+          </div>
+          <div className="flex items-start gap-3">
+            <Switch
+              id={`${uid}-loan-doc`}
+              aria-describedby={`${uid}-loan-doc-desc`}
+              checked={requiresLoanDocument}
+              onCheckedChange={(v) => form.setValue("requiresLoanDocument", v)}
+            />
+            <div>
+              <Label htmlFor={`${uid}-loan-doc`}>{t("resource.loanDocument")}</Label>
+              <p id={`${uid}-loan-doc-desc`} className="mt-1 text-sm text-muted-foreground">
+                {t("resource.loanDocumentDesc")}
+              </p>
+            </div>
+          </div>
+          {requiresLoanDocument && (
+            <div className="flex items-start gap-3">
+              <Switch
+                id={`${uid}-loan-return`}
+                aria-describedby={`${uid}-loan-return-desc`}
+                checked={form.watch("loanReturnRequired") ?? true}
+                onCheckedChange={(v) => form.setValue("loanReturnRequired", v)}
+              />
+              <div>
+                <Label htmlFor={`${uid}-loan-return`}>{t("resource.loanReturn")}</Label>
+                <p id={`${uid}-loan-return-desc`} className="mt-1 text-sm text-muted-foreground">
+                  {t("resource.loanReturnDesc")}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-3">
