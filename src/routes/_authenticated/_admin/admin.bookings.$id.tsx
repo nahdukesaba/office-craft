@@ -69,9 +69,7 @@ function AdminBookingReview() {
       </Button>
       <PageHeader
         title={booking.resource?.name ?? "Booking"}
-        titlePrefix={
-          <ResourceColorDot resourceId={booking.resourceId} resource={booking.resource} />
-        }
+        titlePrefix={<ResourceColorDot resource={booking.resource} />}
         description={`${fmtBookingRange(
           booking.date,
           booking.endDate,

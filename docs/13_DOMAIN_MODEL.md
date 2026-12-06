@@ -149,6 +149,8 @@ Future workflow modules should integrate here.
 
 Equipment that is Barang Milik Negara (BMN) sets `requiresLoanDocument`, and `loanReturnRequired` says whether it must be returned. A booking of a no-return BMN item has `noReturn: true`.
 
+Asset colors come from the type only (`RESOURCE_TYPE_COLOR` and `RESOURCE_TYPE_ICON` in `src/lib/colors.ts`), so a color always means the same kind of asset. Individual assets are told apart by name and icon. The `resources.color` column is no longer used.
+
 ---
 
 ## Reporting Domain

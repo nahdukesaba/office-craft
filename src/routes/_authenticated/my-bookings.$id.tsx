@@ -84,9 +84,7 @@ function BookingDetail() {
       </Button>
       <PageHeader
         title={booking.resource?.name ?? "Booking"}
-        titlePrefix={
-          <ResourceColorDot resourceId={booking.resourceId} resource={booking.resource} />
-        }
+        titlePrefix={<ResourceColorDot resource={booking.resource} />}
         description={`${fmtBookingRange(booking.date, booking.endDate, booking.startTime, booking.endTime, booking.noReturn ? t("loan.noReturn") : undefined)}${days > 1 ? ` · ${days} ${t("bookingDetail.daysSuffix")}` : ""}`}
         actions={<StatusBadge status={booking.status} />}
       />

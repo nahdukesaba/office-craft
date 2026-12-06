@@ -45,7 +45,7 @@ export function BookingTable({
                     params={{ id: b.id }}
                     className="flex min-h-6 items-center gap-1.5 hover:underline"
                   >
-                    <ResourceColorDot resourceId={b.resourceId} resource={b.resource} />
+                    <ResourceColorDot resource={b.resource} />
                     {b.resource?.name ?? b.resourceId}
                   </Link>
                 ) : (
@@ -54,7 +54,7 @@ export function BookingTable({
                     params={{ id: b.id }}
                     className="flex min-h-6 items-center gap-1.5 hover:underline"
                   >
-                    <ResourceColorDot resourceId={b.resourceId} resource={b.resource} />
+                    <ResourceColorDot resource={b.resource} />
                     {b.resource?.name ?? b.resourceId}
                   </Link>
                 )}

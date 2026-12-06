@@ -16,8 +16,6 @@ import {
 import { Switch } from "@/components/ui/switch";
 import type { Resource } from "@/types";
 import { useT } from "@/i18n/LanguageProvider";
-import { RESOURCE_PALETTE } from "@/lib/colors";
-import { cn } from "@/lib/utils";
 import { resourcesApi } from "@/services/api/resources.api";
 import { toast } from "sonner";
 import { Upload, Loader2 } from "lucide-react";
@@ -61,7 +59,6 @@ export function ResourceForm({
   });
   const requiresLoanDocument = form.watch("requiresLoanDocument") ?? false;
   const type = form.watch("type");
-  const color = form.watch("color");
   const photoUrl = form.watch("photoUrl");
   const t = useT();
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -288,36 +285,6 @@ export function ResourceForm({
           onCheckedChange={(v) => form.setValue("isAvailable", v)}
         />
         <Label htmlFor={`${uid}-available`}>Available for booking</Label>
-      </div>
-      <div className="space-y-2">
-        <Label>Calendar color</Label>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-pressed={!color}
-            onClick={() => form.setValue("color", "")}
-            className={cn(
-              "h-7 rounded-md border px-2 text-xs",
-              !color ? "border-foreground" : "border-border text-muted-foreground",
-            )}
-          >
-            Auto
-          </button>
-          {RESOURCE_PALETTE.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-label={c}
-              aria-pressed={color === c}
-              onClick={() => form.setValue("color", c)}
-              className={cn(
-                "size-7 rounded-md border-2",
-                color === c ? "border-foreground" : "border-transparent",
-              )}
-              style={{ background: c }}
-            />
-          ))}
-        </div>
       </div>
       <div className="flex justify-end">
         <Button type="submit" disabled={loading}>

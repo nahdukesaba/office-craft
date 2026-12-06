@@ -2,8 +2,19 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { format, subDays } from "date-fns";
 import {
-  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart,
-  Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
 import { toast } from "sonner";
 import { Download, Loader2 } from "lucide-react";
@@ -19,7 +30,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useInsights } from "@/hooks/queries/useStats";
 import { statsApi } from "@/services/api/stats.api";
 import { useT } from "@/i18n/LanguageProvider";
-import { colorForResource } from "@/lib/colors";
+import { RESOURCE_TYPE_COLOR } from "@/lib/colors";
+import { STATUS_CHART_COLOR } from "@/config/constants";
+import type { BookingStatus, ResourceType } from "@/types";
 
 export const Route = createFileRoute("/_authenticated/_admin/admin/reports")({
   head: () => ({ meta: [{ title: "Reports · SILAPET" }] }),
@@ -52,9 +65,10 @@ function ReportsPage() {
     () => Object.entries(data?.byResourceType ?? {}).map(([type, count]) => ({ type, count })),
     [data],
   );
-  const autoRejectedPct = data && data.totalBookings > 0
-    ? Math.round((data.autoRejectedCount / data.totalBookings) * 100)
-    : 0;
+  const autoRejectedPct =
+    data && data.totalBookings > 0
+      ? Math.round((data.autoRejectedCount / data.totalBookings) * 100)
+      : 0;
 
   async function handleExport() {
     try {
@@ -83,18 +97,35 @@ function ReportsPage() {
         <CardContent className="flex flex-wrap items-end gap-3 pt-6">
           <div className="grid gap-1">
             <Label htmlFor="from">{t("reports.from")}</Label>
-            <Input id="from" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+            <Input
+              id="from"
+              type="date"
+              value={from}
+              max={to}
+              onChange={(e) => setFrom(e.target.value)}
+            />
           </div>
           <div className="grid gap-1">
             <Label htmlFor="to">{t("reports.to")}</Label>
-            <Input id="to" type="date" value={to} min={from} max={today} onChange={(e) => setTo(e.target.value)} />
+            <Input
+              id="to"
+              type="date"
+              value={to}
+              min={from}
+              max={today}
+              onChange={(e) => setTo(e.target.value)}
+            />
           </div>
           <Button variant="outline" onClick={() => refetch()} disabled={isLoading}>
             {t("reports.apply")}
           </Button>
           <div className="ml-auto">
             <Button onClick={handleExport} disabled={exporting}>
-              {exporting ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Download className="mr-2 size-4" />}
+              {exporting ? (
+                <Loader2 className="mr-2 size-4 animate-spin" />
+              ) : (
+                <Download className="mr-2 size-4" />
+              )}
               {t("reports.exportCsv")}
             </Button>
           </div>
@@ -111,27 +142,54 @@ function ReportsPage() {
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label={t("reports.total")} value={data.totalBookings} />
-            <StatCard label={t("reports.avgDuration")} value={`${Math.round(data.averageDurationMinutes)}m`} />
-            <StatCard label={t("reports.autoRejected")} value={`${data.autoRejectedCount} (${autoRejectedPct}%)`} />
-            <StatCard label={t("reports.range")} value={`${from} → ${to}`} valueClassName="text-base" />
+            <StatCard
+              label={t("reports.avgDuration")}
+              value={`${Math.round(data.averageDurationMinutes)}m`}
+            />
+            <StatCard
+              label={t("reports.autoRejected")}
+              value={`${data.autoRejectedCount} (${autoRejectedPct}%)`}
+            />
+            <StatCard
+              label={t("reports.range")}
+              value={`${from} → ${to}`}
+              valueClassName="text-base"
+            />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
-              <CardHeader><CardTitle>{t("reports.byStatus")}</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>{t("reports.byStatus")}</CardTitle>
+              </CardHeader>
               <CardContent className="h-72">
                 {statusRows.length === 0 ? (
                   <EmptyState title={t("reports.noData")} />
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={statusRows} dataKey="count" nameKey="status" innerRadius={50} outerRadius={90} isAnimationActive={false}>
+                      <Pie
+                        data={statusRows}
+                        dataKey="count"
+                        nameKey="status"
+                        innerRadius={50}
+                        outerRadius={90}
+                        isAnimationActive={false}
+                      >
                         {statusRows.map((r, i) => (
-                          <Cell key={r.status} fill={colorForResource(`status-${i}`)} />
+                          <Cell
+                            key={r.status}
+                            fill={
+                              STATUS_CHART_COLOR[r.status as BookingStatus] ??
+                              `var(--chart-${(i % 5) + 1})`
+                            }
+                          />
                         ))}
                       </Pie>
                       <Tooltip contentStyle={TOOLTIP_STYLE} />
-                      <Legend formatter={(value) => <span className="text-foreground">{value}</span>} />
+                      <Legend
+                        formatter={(value) => <span className="text-foreground">{value}</span>}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                 )}
@@ -139,7 +197,9 @@ function ReportsPage() {
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>{t("reports.byResourceType")}</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>{t("reports.byResourceType")}</CardTitle>
+              </CardHeader>
               <CardContent className="h-72">
                 {typeRows.length === 0 ? (
                   <EmptyState title={t("reports.noData")} />
@@ -150,7 +210,14 @@ function ReportsPage() {
                       <XAxis dataKey="type" tick={AXIS_TICK} />
                       <YAxis allowDecimals={false} tick={AXIS_TICK} />
                       <Tooltip contentStyle={TOOLTIP_STYLE} />
-                      <Bar dataKey="count" fill="var(--primary)" isAnimationActive={false} />
+                      <Bar dataKey="count" fill="var(--primary)" isAnimationActive={false}>
+                        {typeRows.map((r) => (
+                          <Cell
+                            key={r.type}
+                            fill={RESOURCE_TYPE_COLOR[r.type as ResourceType] ?? "var(--primary)"}
+                          />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -158,7 +225,9 @@ function ReportsPage() {
             </Card>
 
             <Card className="lg:col-span-2">
-              <CardHeader><CardTitle>{t("reports.byDay")}</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>{t("reports.byDay")}</CardTitle>
+              </CardHeader>
               <CardContent className="h-72">
                 {data.byDay.length === 0 ? (
                   <EmptyState title={t("reports.noData")} />
@@ -169,7 +238,13 @@ function ReportsPage() {
                       <XAxis dataKey="date" tick={AXIS_TICK} />
                       <YAxis allowDecimals={false} tick={AXIS_TICK} />
                       <Tooltip contentStyle={TOOLTIP_STYLE} />
-                      <Line type="monotone" dataKey="count" stroke="var(--primary)" strokeWidth={2} isAnimationActive={false} />
+                      <Line
+                        type="monotone"
+                        dataKey="count"
+                        stroke="var(--primary)"
+                        strokeWidth={2}
+                        isAnimationActive={false}
+                      />
                     </LineChart>
                   </ResponsiveContainer>
                 )}
@@ -177,7 +252,9 @@ function ReportsPage() {
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>{t("reports.byResource")}</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>{t("reports.byResource")}</CardTitle>
+              </CardHeader>
               <CardContent className="h-80">
                 {data.byResource.length === 0 ? (
                   <EmptyState title={t("reports.noData")} />
@@ -196,7 +273,9 @@ function ReportsPage() {
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>{t("reports.topUsers")}</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>{t("reports.topUsers")}</CardTitle>
+              </CardHeader>
               <CardContent>
                 {data.topUsers.length === 0 ? (
                   <EmptyState title={t("reports.noData")} />
