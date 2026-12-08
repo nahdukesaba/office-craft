@@ -19,6 +19,10 @@ export function addHoursHHmm(hhmm: string, hours: number): string {
   return `${String(nh).padStart(2, "0")}:${String(nm).padStart(2, "0")}`;
 }
 
+/** Fills `{name}` placeholders in a translated string. */
+export const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+
 export function fmtBookingRange(
   date: string,
   endDate: string | undefined,

@@ -20,6 +20,7 @@ import { ProofUploader } from "@/components/bookings/ProofUploader";
 import { UsageActionDialog } from "@/components/bookings/UsageActionDialog";
 import { BookingTimeline } from "@/components/bookings/BookingTimeline";
 import { LoanDocumentSection } from "@/components/bookings/LoanDocumentSection";
+import { LoanUnitsSection } from "@/components/bookings/LoanUnitsSection";
 import {
   fmtDateTime,
   fmtBookingRange,
@@ -136,32 +137,34 @@ function BookingDetail() {
             {t("booking.start")}
           </Button>
         )}
-        {isOwner && (booking.status === "in_use" || booking.status === "needs_revision") && (
-          <Button
-            disabled={!canFinish || finish.isPending}
-            className={canFinish ? "glow-red" : undefined}
-            title={!hasAfter ? t("booking.needAfterPhoto") : undefined}
-            onClick={async () => {
-              if (needRevision && !hasRevisedAfter && !revisionUploaded) {
-                // Re-capture on revision when a new after-proof has not been uploaded yet.
-                setCaptureAction("finish");
-                return;
-              }
-              if (hasAfter) {
-                try {
-                  await finish.mutateAsync(booking.id);
-                  toast.success(t("bookingDetail.usageFinished"));
-                } catch (e: unknown) {
-                  toast.error(friendlyError(e, t("bookingDetail.failed")));
+        {isOwner &&
+          (booking.status === "needs_revision" ||
+            (booking.status === "in_use" && !booking.noReturn)) && (
+            <Button
+              disabled={!canFinish || finish.isPending}
+              className={canFinish ? "glow-red" : undefined}
+              title={!hasAfter ? t("booking.needAfterPhoto") : undefined}
+              onClick={async () => {
+                if (needRevision && !hasRevisedAfter && !revisionUploaded) {
+                  // Re-capture on revision when a new after-proof has not been uploaded yet.
+                  setCaptureAction("finish");
+                  return;
                 }
-              } else {
-                setCaptureAction("finish");
-              }
-            }}
-          >
-            {t("booking.finish")}
-          </Button>
-        )}
+                if (hasAfter) {
+                  try {
+                    await finish.mutateAsync(booking.id);
+                    toast.success(t("bookingDetail.usageFinished"));
+                  } catch (e: unknown) {
+                    toast.error(friendlyError(e, t("bookingDetail.failed")));
+                  }
+                } else {
+                  setCaptureAction("finish");
+                }
+              }}
+            >
+              {t("booking.finish")}
+            </Button>
+          )}
         {canCancel && (
           <Button
             variant="outline"
@@ -189,6 +192,9 @@ function BookingDetail() {
         <p className="text-sm text-muted-foreground">{t("bookingDetail.closed")}</p>
       )}
 
+      {booking.noReturn && (
+        <LoanUnitsSection booking={booking} canReturn={isOwner && booking.status === "in_use"} />
+      )}
       {booking.resource?.requiresLoanDocument && (
         <LoanDocumentSection booking={booking} proofs={proofs ?? []} />
       )}
