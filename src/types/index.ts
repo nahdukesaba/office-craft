@@ -46,6 +46,9 @@ export interface ResourceBase {
   requiresLoanDocument?: boolean;
   /** Equipment only: false means a BMN loan has no return date. */
   loanReturnRequired?: boolean;
+  /** Units in the warehouse by condition, for loans without return. */
+  stockGood?: number;
+  stockDamaged?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -107,6 +110,11 @@ export interface Booking {
   endTimeISO?: string;
   /** Open-ended BMN loan: endTime equals startTime and there is no return date. */
   noReturn?: boolean;
+  /** Loans without return: units borrowed, damaged units handed out, and units back so far. */
+  quantity?: number;
+  qtyDamagedLent?: number;
+  returnedGood?: number;
+  returnedDamaged?: number;
   status: BookingStatus;
   purpose?: string;
   adminNotes?: string;
@@ -168,6 +176,7 @@ export interface CreateBookingInput {
   startTime: string;
   endTime: string;
   purpose?: string;
+  quantity?: number;
 }
 
 export interface CreateResourceInput {
@@ -185,6 +194,8 @@ export interface CreateResourceInput {
   fuelType?: Car["fuelType"] | Bike["fuelType"];
   requiresLoanDocument?: boolean;
   loanReturnRequired?: boolean;
+  stockGood?: number;
+  stockDamaged?: number;
 }
 
 export interface AuthSession {
@@ -274,7 +285,8 @@ export type TimelineEntry =
         | "started"
         | "finished"
         | "cancelled"
-        | "revoked";
+        | "revoked"
+        | "returned";
       fromStatus?: string;
       toStatus: string;
       notes?: string;

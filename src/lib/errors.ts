@@ -97,7 +97,7 @@ export function bookingRuleMessage(e: unknown, t: (key: string) => string): stri
   const rules: Record<string, string> = {
     RESOURCE_IN_USE: "assetInUse",
     USER_HAS_UNFINISHED_BOOKING: "unfinished",
-    RESOURCE_ON_LOAN: "onLoan",
+    NOT_ENOUGH_STOCK: "notEnoughStock",
   };
   const rule = err.code && rules[err.code];
   if (!rule) return null;
@@ -109,7 +109,8 @@ export function bookingRuleMessage(e: unknown, t: (key: string) => string): stri
   const assets = d.resourceNames?.join(", ") || t("bookingRule.anotherAsset");
   return t(`bookingRule.${rule}${d.isSelf ? "Self" : ""}`)
     .replace("{name}", () => d.userFullName ?? "")
-    .replace("{assets}", () => assets);
+    .replace("{assets}", () => assets)
+    .replace("{available}", () => String((err.details as { available?: number })?.available ?? 0));
 }
 
 export function friendlyError(e: unknown, fallback = "Something went wrong"): string {

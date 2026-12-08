@@ -28,6 +28,10 @@ interface ApiBookingRaw {
   purpose?: string;
   adminNotes?: string;
   noReturn?: boolean;
+  quantity?: number;
+  qtyDamagedLent?: number;
+  returnedGood?: number;
+  returnedDamaged?: number;
   createdAt: string;
   updatedAt: string;
   resource?: Resource;
@@ -59,6 +63,10 @@ function normalizeBooking(b: ApiBookingRaw): Booking {
     purpose: b.purpose,
     adminNotes: b.adminNotes,
     noReturn: b.noReturn,
+    quantity: b.quantity,
+    qtyDamagedLent: b.qtyDamagedLent,
+    returnedGood: b.returnedGood,
+    returnedDamaged: b.returnedDamaged,
     createdAt: b.createdAt,
     updatedAt: b.updatedAt,
     resource: b.resource,
@@ -117,6 +125,7 @@ export const bookingsApi = {
       startTime: composeJakartaISO(input.date, input.startTime),
       endTime: composeJakartaISO(endDate, input.endTime),
       purpose: input.purpose ?? "",
+      quantity: input.quantity,
     };
     const { data } = await http.post<ApiBookingRaw | { data: ApiBookingRaw }>("/bookings", payload);
     const raw = (data as { data?: ApiBookingRaw }).data ?? (data as ApiBookingRaw);
@@ -155,6 +164,10 @@ export const bookingsApi = {
   },
   async finish(id: string): Promise<Booking> {
     const { data } = await http.put<ApiBookingRaw>(`/bookings/${id}/finish`);
+    return normalizeBooking(data);
+  },
+  async returnUnits(id: string, good: number, damaged: number): Promise<Booking> {
+    const { data } = await http.put<ApiBookingRaw>(`/bookings/${id}/return`, { good, damaged });
     return normalizeBooking(data);
   },
   async notify(id: string, message?: string): Promise<NotifyResult> {

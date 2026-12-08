@@ -55,6 +55,8 @@ export function ResourceForm({
           : "gasoline",
       requiresLoanDocument: defaultValues?.requiresLoanDocument ?? false,
       loanReturnRequired: defaultValues?.loanReturnRequired ?? true,
+      stockGood: defaultValues?.stockGood ?? 1,
+      stockDamaged: defaultValues?.stockDamaged ?? 0,
     },
   });
   const requiresLoanDocument = form.watch("requiresLoanDocument") ?? false;
@@ -248,6 +250,31 @@ export function ResourceForm({
                   {t("resource.loanReturnDesc")}
                 </p>
               </div>
+            </div>
+          )}
+          {requiresLoanDocument && !(form.watch("loanReturnRequired") ?? true) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor={`${uid}-stock-good`}>{t("resource.stockGood")}</Label>
+                <Input
+                  id={`${uid}-stock-good`}
+                  type="number"
+                  min={0}
+                  {...form.register("stockGood")}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={`${uid}-stock-damaged`}>{t("resource.stockDamaged")}</Label>
+                <Input
+                  id={`${uid}-stock-damaged`}
+                  type="number"
+                  min={0}
+                  {...form.register("stockDamaged")}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                {t("resource.stockDesc")}
+              </p>
             </div>
           )}
         </div>

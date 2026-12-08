@@ -35,6 +35,7 @@ export function LoanDocument({ booking }: { booking: Booking }) {
     ["Nama Peminjam", booking.user?.fullName ?? "—"],
     ["Email", booking.user?.email ?? "—"],
     ["Nama Barang", booking.resource?.name ?? "—"],
+    ["Jumlah", `${booking.quantity ?? 1} unit`],
     ["Keterangan Barang", booking.resource?.description || "—"],
     ["Lokasi Barang", booking.resource?.location || "—"],
     ["Tanggal Pinjam", `${longDate(booking.date)}, pukul ${booking.startTime} WIB`],

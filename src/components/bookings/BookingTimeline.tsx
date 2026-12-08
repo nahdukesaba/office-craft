@@ -57,6 +57,8 @@ function labelFor(e: TimelineEntry): string {
       return "Cancelled";
     case "revoked":
       return "Revoked by admin";
+    case "returned":
+      return "Units returned";
     default:
       return e.eventType;
   }
@@ -68,7 +70,9 @@ export function BookingTimeline({ bookingId }: { bookingId: string }) {
   if (isError) return <QueryError onRetry={() => void refetch()} />;
   const entries = data ?? [];
   if (entries.length === 0) {
-    return <EmptyState title="No history yet" description="Actions on this booking will appear here." />;
+    return (
+      <EmptyState title="No history yet" description="Actions on this booking will appear here." />
+    );
   }
   return (
     <ol className="relative space-y-4 border-l border-border pl-6">

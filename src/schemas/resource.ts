@@ -17,5 +17,7 @@ export const resourceSchema = z.object({
   fuelType: z.enum(["gasoline", "diesel", "electric", "hybrid"]).optional(),
   requiresLoanDocument: z.boolean().optional(),
   loanReturnRequired: z.boolean().optional(),
+  stockGood: z.coerce.number().int().min(0).optional(),
+  stockDamaged: z.coerce.number().int().min(0).optional(),
 });
 export type ResourceValues = z.infer<typeof resourceSchema>;

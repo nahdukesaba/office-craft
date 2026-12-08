@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ProofGallery } from "@/components/bookings/ProofGallery";
 import { BookingTimeline } from "@/components/bookings/BookingTimeline";
 import { LoanDocumentSection } from "@/components/bookings/LoanDocumentSection";
+import { LoanUnitsSection } from "@/components/bookings/LoanUnitsSection";
 import { fmtDateTime, fmtBookingRange, daysBetweenInclusive } from "@/lib/format";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -202,6 +203,7 @@ function AdminBookingReview() {
           </CardContent>
         </Card>
       </div>
+      {booking.noReturn && <LoanUnitsSection booking={booking} canReturn={false} />}
       {booking.resource?.requiresLoanDocument && (
         <LoanDocumentSection booking={booking} proofs={proofs ?? []} canUpload />
       )}

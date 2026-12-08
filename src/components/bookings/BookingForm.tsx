@@ -20,7 +20,9 @@ import { CircularTimePicker } from "./CircularTimePicker";
 import { toast } from "sonner";
 import { addDays, formatISO } from "date-fns";
 import { addHoursHHmm, fmtBookingRange } from "@/lib/format";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { fill } from "@/lib/format";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { colorForResource } from "@/lib/colors";
 import { defaultBookingStart, isoToJakartaYMD } from "@/lib/bookingTime";
@@ -97,7 +99,20 @@ export function BookingForm({
     form.setValue("startTime", start, { shouldValidate: true });
   }, [selectedResourceId, sameDayBookings, selectedDate, form]);
 
-  async function onSubmit(values: BookingValues) {
+  const [pendingDamaged, setPendingDamaged] = useState<BookingValues | null>(null);
+  const stockGood = selectedResource?.stockGood ?? 0;
+  const stockDamaged = selectedResource?.stockDamaged ?? 0;
+
+  function onSubmit(values: BookingValues) {
+    // Good units go out first; warn before a request that must include damaged ones.
+    if (noReturn && values.quantity > stockGood) {
+      setPendingDamaged(values);
+      return;
+    }
+    void submitBooking(values);
+  }
+
+  async function submitBooking(values: BookingValues) {
     if (!user) return;
     if (!values.resourceId) {
       form.setError("resourceId", { message: "Pick a resource" });
@@ -115,6 +130,7 @@ export function BookingForm({
         startTime: values.startTime,
         endTime: values.endTime,
         purpose: values.purpose,
+        quantity: noReturn ? values.quantity : undefined,
         userId: user.id,
       });
       if (selectedResource?.requiresLoanDocument) toast.success(t("loan.submitted"));
@@ -309,6 +325,21 @@ export function BookingForm({
           </p>
         </div>
       )}
+      {noReturn && (
+        <div className="space-y-2">
+          <Label htmlFor={`${uid}-quantity`}>{t("loanUnits.quantity")}</Label>
+          <Input
+            id={`${uid}-quantity`}
+            type="number"
+            min={1}
+            max={Math.max(1, stockGood + stockDamaged)}
+            {...form.register("quantity", { valueAsNumber: true })}
+          />
+          <p className="text-xs text-muted-foreground">
+            {fill(t("loanUnits.stock"), { good: stockGood, damaged: stockDamaged })}
+          </p>
+        </div>
+      )}
       {selectedResource?.requiresLoanDocument && (
         <p className="rounded-md border border-border bg-muted/40 p-3 text-sm">
           {t(noReturn ? "loan.formNoReturn" : "loan.formWithDocument")}
@@ -329,6 +360,21 @@ export function BookingForm({
       <Button type="submit" disabled={create.isPending} className="w-full">
         {create.isPending ? "Submitting..." : "Request booking"}
       </Button>
+      <ConfirmDialog
+        open={pendingDamaged !== null}
+        onOpenChange={(open) => !open && setPendingDamaged(null)}
+        title={t("loanUnits.damagedWarnTitle")}
+        description={fill(t("loanUnits.damagedWarn"), {
+          good: stockGood,
+          damaged: Math.max(0, (pendingDamaged?.quantity ?? 0) - stockGood),
+        })}
+        confirmLabel={t("loanUnits.damagedWarnConfirm")}
+        onConfirm={() => {
+          const values = pendingDamaged;
+          setPendingDamaged(null);
+          if (values) void submitBooking(values);
+        }}
+      />
     </form>
   );
 }

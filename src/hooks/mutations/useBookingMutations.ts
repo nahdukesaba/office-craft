@@ -86,6 +86,18 @@ export const useNotifyBooking = () => {
   });
 };
 
+export const useReturnLoan = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, good, damaged }: { id: string; good: number; damaged: number }) =>
+      bookingsApi.returnUnits(id, good, damaged),
+    onSuccess: (b) => {
+      invalidateAll(qc, b.id);
+      qc.invalidateQueries({ queryKey: qk.resources.all });
+    },
+  });
+};
+
 export const useRemindOverdue = () => {
   const qc = useQueryClient();
   return useMutation({
