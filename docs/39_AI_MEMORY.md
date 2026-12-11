@@ -175,3 +175,10 @@ rejected to revoke SILAPET access, and rejected memberships can be approved
 again. Disabled memberships remain outside this moderation screen. Keep the
 frontend actions and backend transition guard aligned, and disable moderation
 controls while a request is running to avoid duplicate submissions.
+
+
+## SSO navigation contract
+
+The Central widget launches the five managed apps through `/portal/launch?app=<code>`. Database `launch_url` remains a homepage. Central environment configuration owns managed callback allowlists and launch origins; Admin metadata edits preserve these runtime values and existing introspection secrets. SIJABU starts PKCE at `/?sso=1`; the other four apps use `/api/auth/sso/start`. Completed logout returns to the frontend origin root `/`.
+
+Deploy Central before the app updates. Set app post-logout URIs and Central allowlists to the frontend root. Keep local and production launch origins separate. No SQL migration is required. Verify direct login, SSO, app switching, and logout across tabs after deployment.

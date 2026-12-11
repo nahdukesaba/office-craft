@@ -156,3 +156,8 @@ is enforced by SID introspection on return. DIRECT logout remains immediate.
 Status
 
 Accepted.
+
+
+## SSO navigation ownership
+
+Central owns environment-specific launch origins and managed callback allowlists. Application registry home URLs remain public landing pages. The shared switcher starts SSO through Central; completed logout returns to the frontend root.
