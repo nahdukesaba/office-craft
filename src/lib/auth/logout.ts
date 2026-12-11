@@ -6,7 +6,7 @@ export function logoutDestination(
   apiBaseUrl: string,
   returnTo?: string,
 ): string {
-  if (!response?.centralLogoutRequired) return "/login";
+  if (!response?.centralLogoutRequired) return "/";
   const base = `${apiBaseUrl.replace(/\/$/, "")}/auth/sso/logout`;
   const safe = safeReturnPath(returnTo);
   return safe ? `${base}?cancel_return=${encodeURIComponent(safe)}` : base;

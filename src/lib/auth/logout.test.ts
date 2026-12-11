@@ -26,10 +26,10 @@ test("Browser SSO logout enters the Central logout flow", () => {
   );
 });
 
-test("direct logout returns to login without entering Central logout", () => {
+test("direct logout returns to home without entering Central logout", () => {
   assert.equal(
     logoutDestination({ centralLogoutRequired: false }, "http://localhost:8080/api"),
-    "/login",
+    "/",
   );
   assert.equal(
     logoutDestination(
@@ -37,12 +37,12 @@ test("direct logout returns to login without entering Central logout", () => {
       "http://localhost:8080/api",
       "/bookings/123",
     ),
-    "/login",
+    "/",
   );
 });
 
-test("failed application logout uses the safe local login destination", () => {
-  assert.equal(logoutDestination(null, "http://localhost:8080/api"), "/login");
+test("failed application logout uses the safe local home destination", () => {
+  assert.equal(logoutDestination(null, "http://localhost:8080/api"), "/");
 });
 
 test("user menu keeps one logout action and does not infer login source in the browser", async () => {
